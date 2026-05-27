@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'student_form.dart';
 
 class StudentMenu extends StatelessWidget {
   const StudentMenu({super.key});
@@ -14,8 +15,17 @@ class StudentMenu extends StatelessWidget {
       ),
       onSelected: (value) {
         if (value == 'edit') {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Editar estudiante')),
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => const StudentForm(
+              title: 'Editar Estudiante',
+              initialName: 'Alexis Leonel Guzmán González',
+              initialEmail: '233333@ids.upchiapas.edu.mx',
+              initialUniversity: 'UNIVERSIDAD POLITÉCNICA DE CHIAPAS',
+              initialStatus: 'Inactivo',
+            ),
           );
         } else if (value == 'delete') {
           _showDeleteDialog(context, colorScheme);

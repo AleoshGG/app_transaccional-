@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/student_card.dart';
+import '../widgets/add_student.dart';
+import '../widgets/student_form.dart';
 
 class StudentsPage extends StatelessWidget {
   const StudentsPage({super.key});
@@ -30,6 +32,16 @@ class StudentsPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      floatingActionButton: AddStudent(
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => const StudentForm(title: 'Añadir Estudiante'),
+          );
+        },
       ),
     );
   }
