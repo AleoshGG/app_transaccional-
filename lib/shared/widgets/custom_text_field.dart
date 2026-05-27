@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class CustomTextField extends StatelessWidget {
   final String labelText;
   final bool obscureText;
+  final TextEditingController? controller;
 
   const CustomTextField({
     super.key,
     required this.labelText,
     this.obscureText = false,
+    this.controller,
   });
 
   @override
@@ -16,6 +18,7 @@ class CustomTextField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
       child: TextField(
+          controller: controller,
           obscureText: obscureText,
           decoration: InputDecoration(
               labelText: labelText,
@@ -27,5 +30,4 @@ class CustomTextField extends StatelessWidget {
       ),
     );
   }
-
 }

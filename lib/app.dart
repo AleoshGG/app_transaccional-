@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
       theme: theme.light(),
       darkTheme: theme.dark(),
       themeMode: ThemeMode.system,
-      home: const StudentsPage(),
+      home: const SignInPage(),
     );
   }
 }
