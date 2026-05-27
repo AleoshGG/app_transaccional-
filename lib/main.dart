@@ -22,6 +22,9 @@ void main() async {
           ChangeNotifierProvider(
             create: (_) => DI.authProvider,
           ),
+          ChangeNotifierProvider(
+            create: (_) => DI.userProvider,
+          ),
         ],
         child: const MyApp(),
       ),

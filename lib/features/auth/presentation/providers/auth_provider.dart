@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../domain/usecases/sign_in_use_case.dart';
+import '../../domain/usecases/sign_in_usecase.dart';
 import 'auth_ui_state.dart';
 
 class AuthProvider extends ChangeNotifier {

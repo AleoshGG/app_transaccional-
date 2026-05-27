@@ -1,6 +1,7 @@
 import 'package:app_transaccional/features/auth/presentation/providers/auth_provider.dart';
 import 'package:app_transaccional/features/auth/presentation/providers/auth_ui_state.dart';
 import 'package:app_transaccional/features/users/students/presentation/pages/students_page.dart';
+import 'package:app_transaccional/features/users/users/presentation/pages/user_register.dart';
 import 'package:app_transaccional/shared/widgets/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -94,7 +95,10 @@ class _SignInPageState extends State<SignInPage> {
                     FooterButtons(
                       onLoginPressed: _onLoginPressed,
                       onCreateAccountPressed: () {
-                        // Inserte lógica de navegación aquí
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const UserRegisterPage()),
+                        );
                       },
                       message_button_primary: "Iniciar Sesión",
                       message_button_secondary: "Crear Cuenta",

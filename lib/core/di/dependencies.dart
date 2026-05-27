@@ -1,12 +1,17 @@
+import 'package:app_transaccional/features/users/users/data/datasources/remote/user_remote_datasource.dart';
+import 'package:app_transaccional/features/users/users/data/repositories/user_repository_impl.dart';
+import 'package:app_transaccional/features/users/users/domain/repositories/user_repository.dart';
+import 'package:app_transaccional/features/users/users/domain/usecases/user_register_usecase.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/data/datasources/local/auth_local_data_source.dart';
-import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
-import '../../features/auth/domain/usecases/sign_in_use_case.dart';
+import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/users/users/presentation/providers/user_provider.dart';
 import '../network/token_interceptor.dart';
 
 class DI {
@@ -16,9 +21,15 @@ class DI {
   static late final http.Client _interceptedHttpClient;
   
   static late final AuthLocalDataSource _authLocalDataSource;
+
   static late final AuthRemoteDataSource _authRemoteDataSource;
+  static late final UserRemoteDatasource _userRemoteDatasource;
+
   static late final AuthRepository _authRepository;
+  static late final UserRepository _userRepository;
+
   static late final SignInUseCase _signInUseCase;
+  static late final UserRegisterUsecase _userRegisterUsecase;
 
   // Inicializador de todas las dependencias
   static Future<void> init() async {
@@ -36,17 +47,21 @@ class DI {
     // 3. DataSources (Remote)
     // Pasamos el cliente interceptado al remote
     _authRemoteDataSource = AuthRemoteDataSourceImpl(client: _interceptedHttpClient);
+    _userRemoteDatasource = UserRemoteDataSourceImpl(client: _interceptedHttpClient);
 
     // 4. Repositories
     _authRepository = AuthRepositoryImpl(
       remoteDataSource: _authRemoteDataSource,
       localDataSource: _authLocalDataSource,
     );
+    _userRepository = UserRepositoryImpl(remoteDatasource: _userRemoteDatasource);
 
     // 5. Use Cases
     _signInUseCase = SignInUseCase(_authRepository);
+    _userRegisterUsecase = UserRegisterUsecase(_userRepository);
   }
 
   // Factories
   static AuthProvider get authProvider => AuthProvider(signInUseCase: _signInUseCase);
+  static UserProvider get userProvider => UserProvider(userRegisterUsecase: _userRegisterUsecase);
 }
