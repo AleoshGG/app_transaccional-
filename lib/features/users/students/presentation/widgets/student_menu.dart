@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/student_provider.dart';
 import 'student_form.dart';
 
 class StudentMenu extends StatelessWidget {
-  const StudentMenu({super.key});
+  final String? id;
+  final String name;
+  final String email;
+  final String university;
+  final bool isActive;
+
+  const StudentMenu({
+    super.key,
+    this.id,
+    required this.name,
+    required this.email,
+    required this.university,
+    required this.isActive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +26,7 @@ class StudentMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: Icon(
         Icons.more_vert,
-        color: colorScheme.onPrimaryContainer.withOpacity(0.8),
+        color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
       ),
       onSelected: (value) {
         if (value == 'edit') {
@@ -19,12 +34,13 @@ class StudentMenu extends StatelessWidget {
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => const StudentForm(
+            builder: (context) => StudentForm(
               title: 'Editar Estudiante',
-              initialName: 'Alexis Leonel Guzmán González',
-              initialEmail: '233333@ids.upchiapas.edu.mx',
-              initialUniversity: 'UNIVERSIDAD POLITÉCNICA DE CHIAPAS',
-              initialStatus: 'Inactivo',
+              id: id,
+              initialName: name,
+              initialEmail: email,
+              initialUniversity: university,
+              initialStatus: isActive ? 'Activo' : 'Inactivo',
             ),
           );
         } else if (value == 'delete') {
@@ -55,21 +71,24 @@ class StudentMenu extends StatelessWidget {
   void _showDeleteDialog(BuildContext context, ColorScheme colorScheme) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           title: const Text('Eliminar'),
           content: const Text('¿Está seguro de eliminar al estudiante?'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancelar'),
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Estudiante eliminado')),
-                );
+                Navigator.pop(dialogContext); // Close dialog
+                if (id != null) {
+                  context.read<StudentProvider>().deleteStudent(id!);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Estudiante eliminado')),
+                  );
+                }
               },
               child: Text(
                 'Sí, eliminar',
@@ -82,3 +101,4 @@ class StudentMenu extends StatelessWidget {
     );
   }
 }
+

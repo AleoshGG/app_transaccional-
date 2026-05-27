@@ -25,6 +25,9 @@ void main() async {
           ChangeNotifierProvider(
             create: (_) => DI.userProvider,
           ),
+          ChangeNotifierProvider(
+            create: (_) => DI.studentProvider,
+          ),
         ],
         child: const MyApp(),
       ),

@@ -5,6 +5,7 @@ import 'student_status_indicator.dart';
 import 'student_menu.dart';
 
 class StudentCard extends StatelessWidget {
+  final String? id;
   final String name;
   final String email;
   final String institution;
@@ -12,6 +13,7 @@ class StudentCard extends StatelessWidget {
 
   const StudentCard({
     super.key,
+    this.id,
     required this.name,
     required this.email,
     required this.institution,
@@ -45,7 +47,13 @@ class StudentCard extends StatelessWidget {
           const SizedBox(width: 8.0),
           StudentStatusIndicator(isActive: isActive),
           const SizedBox(width: 8.0),
-          const StudentMenu(),
+          StudentMenu(
+            id: id,
+            name: name,
+            email: email,
+            university: institution,
+            isActive: isActive,
+          ),
         ],
       ),
     );

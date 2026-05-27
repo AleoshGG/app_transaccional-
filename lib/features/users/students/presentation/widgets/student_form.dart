@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/student_provider.dart';
+import '../providers/student_ui_state.dart';
 
 class StudentForm extends StatefulWidget {
   final String title;
+  final String? id;
   final String? initialName;
   final String? initialEmail;
   final String? initialUniversity;
@@ -10,6 +14,7 @@ class StudentForm extends StatefulWidget {
   const StudentForm({
     super.key,
     required this.title,
+    this.id,
     this.initialName,
     this.initialEmail,
     this.initialUniversity,
@@ -46,6 +51,51 @@ class _StudentFormState extends State<StudentForm> {
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
+  }
+
+  void _onSave() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final isActive = _selectedStatus == 'Activo';
+    
+    if (name.isEmpty || email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Por favor, completa todos los campos')),
+      );
+      return;
+    }
+
+    final provider = context.read<StudentProvider>();
+    
+    if (widget.id == null) {
+      // Create new student
+      await provider.createStudent(
+        name: name,
+        email: email,
+        university: _selectedUniversity,
+        active: isActive,
+      );
+    } else {
+      // Update existing student
+      await provider.updateStudent(
+        id: widget.id!,
+        name: name,
+        email: email,
+        university: _selectedUniversity,
+        active: isActive,
+      );
+    }
+
+    if (!mounted) return;
+    
+    // Verificamos si hubo un error en la operacion
+    if (provider.state.status == StudentStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(provider.state.errorMessage ?? 'Error desconocido')),
+      );
+    } else {
+      Navigator.pop(context); // Close the bottom sheet solo si fue exitoso
+    }
   }
 
   @override
@@ -106,7 +156,7 @@ class _StudentFormState extends State<StudentForm> {
             const SizedBox(height: 16.0),
             DropdownButtonFormField<String>(
               value: _selectedUniversity,
-              isExpanded: true, // Evita el desbordamiento de texto largo
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Universidad',
                 border: OutlineInputBorder(),
@@ -116,7 +166,7 @@ class _StudentFormState extends State<StudentForm> {
                   value: value,
                   child: Text(
                     value,
-                    overflow: TextOverflow.ellipsis, // Añade puntos suspensivos si es muy largo
+                    overflow: TextOverflow.ellipsis,
                   ),
                 );
               }).toList(),
@@ -129,7 +179,7 @@ class _StudentFormState extends State<StudentForm> {
             const SizedBox(height: 16.0),
             DropdownButtonFormField<String>(
               value: _selectedStatus,
-              isExpanded: true, // Consistencia en el diseño
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Estado',
                 border: OutlineInputBorder(),
@@ -151,12 +201,7 @@ class _StudentFormState extends State<StudentForm> {
               width: double.infinity,
               height: 50.0,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Guardando: ${_nameController.text}')),
-                  );
-                },
+                onPressed: _onSave,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,
